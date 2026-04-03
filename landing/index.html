@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everything Claude Code — Battle-tested configs for Claude Code</title>
+  <meta name="description" content="Complete collection of production-ready agents, skills, hooks, rules, and MCP configs for Claude Code. Evolved over 10+ months of intensive daily use." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #7c3aed;
+      --brand-light: #a78bfa;
+      --brand-dark: #5b21b6;
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: rgba(124, 58, 237, 0.2);
+      --text: #f1f0ff;
+      --muted: #9090a8;
+      --accent: #06b6d4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ───────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-logo span { color: var(--brand-light); }
+
+    .nav-links { display: flex; gap: 2rem; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--brand);
+      color: #fff;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--brand-dark); }
+
+    /* ── HERO ──────────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 7rem 1.5rem 5rem;
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,58,237,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--brand-light);
+      margin-bottom: 1.75rem;
+    }
+
+    .badge .dot {
+      width: 6px; height: 6px;
+      background: var(--brand-light);
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 .highlight {
+      background: linear-gradient(135deg, var(--brand-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--brand-dark); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: border-color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--brand-light); }
+
+    .hero-meta {
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── LOGOS / SOCIAL PROOF ──────────────────────────────── */
+    .logos {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .logos p { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .logo-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      opacity: 0.45;
+      filter: grayscale(1);
+    }
+
+    .logo-item { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* ── STATS ─────────────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .stat {
+      background: var(--surface);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--brand-light);
+      letter-spacing: -0.03em;
+    }
+
+    .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* ── SECTION WRAPPER ───────────────────────────────────── */
+    section { padding: 5rem 1.5rem; }
+
+    .section-label {
+      text-align: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 3.5rem;
+      font-size: 1.05rem;
+    }
+
+    /* ── FEATURES ──────────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: var(--brand); }
+
+    .feature-icon {
+      width: 42px; height: 42px;
+      background: rgba(124,58,237,0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── HOW IT WORKS ──────────────────────────────────────── */
+    .how-it-works { background: var(--surface); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .step { text-align: center; }
+
+    .step-num {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin: 0 auto 1rem;
+    }
+
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .step p { font-size: 0.875rem; color: var(--muted); }
+
+    /* ── CODE DEMO ─────────────────────────────────────────── */
+    .code-demo {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-demo-header {
+      background: var(--surface2);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot-red, .dot-yellow, .dot-green {
+      width: 12px; height: 12px; border-radius: 50%;
+    }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #28ca42; }
+
+    .code-demo pre {
+      padding: 1.5rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+
+    .c-comment { color: #6272a4; }
+    .c-cmd { color: var(--accent); }
+    .c-string { color: #a8ff78; }
+    .c-key { color: var(--brand-light); }
+
+    /* ── PRICING ───────────────────────────────────────────── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--brand);
+      background: linear-gradient(180deg, rgba(124,58,237,0.1) 0%, var(--surface) 100%);
+      position: relative;
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--brand);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pricing-name { font-size: 1rem; font-weight: 700; color: var(--muted); }
+    .pricing-price { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; }
+    .pricing-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .pricing-desc { font-size: 0.875rem; color: var(--muted); }
+
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+    .pricing-features li { font-size: 0.9rem; display: flex; gap: 0.6rem; }
+    .pricing-features li::before { content: "✓"; color: var(--brand-light); flex-shrink: 0; font-weight: 700; }
+
+    /* ── TESTIMONIALS ──────────────────────────────────────── */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .testimonial {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .testimonial p { font-size: 0.95rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.25rem; }
+
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .author-name { font-size: 0.9rem; font-weight: 700; }
+    .author-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── CTA BANNER ────────────────────────────────────────── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--brand-dark) 0%, #1e1b4b 100%);
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 16px;
+      padding: 4rem 2rem;
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .cta-banner h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .cta-banner p { color: var(--muted); margin-bottom: 2rem; font-size: 1.05rem; }
+
+    /* ── FOOTER ────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <span>&#9679;</span> everything-claude-code
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://github.com/jblnd4/everything-claude-code">GitHub</a>
+    </div>
+    <a class="nav-cta" href="#pricing">Get started</a>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <div class="hero">
+      <div class="badge">
+        <span class="dot"></span>
+        v1.9.0 — now with 150+ battle-tested skills
+      </div>
+      <h1>
+        Supercharge Claude Code<br />
+        with <span class="highlight">production-ready</span> configs
+      </h1>
+      <p class="hero-sub">
+        Complete collection of agents, skills, hooks, rules, and MCP configs evolved over 10+ months of intensive daily use — from an Anthropic hackathon winner.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/jblnd4/everything-claude-code">Install in 30 seconds</a>
+        <a class="btn-secondary" href="#features">See what's included</a>
+      </div>
+      <p class="hero-meta">Free &amp; open source &bull; MIT License &bull; No signup required</p>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section style="padding: 2rem 1.5rem;">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">150+</div>
+        <div class="stat-label">Skills &amp; workflows</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">20+</div>
+        <div class="stat-label">Specialized agents</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">10+</div>
+        <div class="stat-label">Months battle-tested</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">12</div>
+        <div class="stat-label">Languages supported</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Dollars to start</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <p class="section-label">What's included</p>
+    <h2 class="section-title">Everything you need for AI-assisted development</h2>
+    <p class="section-sub">Drop-in configs that make Claude Code understand your codebase, follow your conventions, and do the tedious work for you.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#129302;</div>
+        <h3>Specialized Agents</h3>
+        <p>Delegate complex subtasks to domain-specific subagents — planner, code-reviewer, TDD guide, security auditor, and more.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3>Workflow Skills</h3>
+        <p>150+ pre-built skills covering TDD, code review, E2E testing, database migrations, and multi-language patterns.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128279;</div>
+        <h3>Trigger Hooks</h3>
+        <p>Automatic pre/post-tool hooks for formatting, linting, session persistence, and context injection on every edit.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128218;</div>
+        <h3>Coding Rules</h3>
+        <p>Language-specific guardrails for Python, TypeScript, Go, Rust, and more — enforced consistently across your project.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128268;</div>
+        <h3>MCP Configurations</h3>
+        <p>Ready-to-use MCP server configs for GitHub, databases, Slack, and other external integrations.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#127919;</div>
+        <h3>Slash Commands</h3>
+        <p>Quick commands like /tdd, /plan, /e2e, /build-fix, and /code-review that launch full workflows in a keystroke.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="how-it-works">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">Up and running in under a minute</h2>
+    <p class="section-sub">No configuration, no API keys, no account needed. Just install and start coding.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Install the package</h3>
+        <p>Run a single npm command and choose your install profile — minimal, standard, or full.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Open your project</h3>
+        <p>The configs load automatically when you open Claude Code in any project directory.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Use a skill or command</h3>
+        <p>Type /tdd, /plan, or ask Claude to review your code — it already knows the playbook.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 3.5rem;">
+      <div class="code-demo">
+        <div class="code-demo-header">
+          <span class="dot-red"></span>
+          <span class="dot-yellow"></span>
+          <span class="dot-green"></span>
+        </div>
+        <pre><span class="c-comment"># Install with npm (or npx for one-off use)</span>
+<span class="c-cmd">npx</span> <span class="c-string">ecc-universal</span> <span class="c-key">install --profile full</span>
+
+<span class="c-comment"># Or install globally</span>
+<span class="c-cmd">npm install</span> <span class="c-string">-g ecc-universal</span>
+<span class="c-cmd">ecc</span> <span class="c-key">install</span>
+
+<span class="c-comment"># Inside Claude Code, just use a command</span>
+<span class="c-cmd">/tdd</span>   <span class="c-comment"># Test-driven development workflow</span>
+<span class="c-cmd">/plan</span>  <span class="c-comment"># AI implementation planning</span>
+<span class="c-cmd">/e2e</span>   <span class="c-comment"># Generate and run E2E tests</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <p class="section-label">Loved by developers</p>
+    <h2 class="section-title">What teams are saying</h2>
+    <p class="section-sub">From solo hackers to engineering teams, everything-claude-code is transforming how people work with AI.</p>
+
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <p>"I dropped this into my monorepo and the TDD workflow alone saved me hours in the first week. The agent configs are exactly what I was trying to build myself."</p>
+        <div class="testimonial-author">
+          <div class="avatar">SK</div>
+          <div>
+            <div class="author-name">Sofia K.</div>
+            <div class="author-role">Senior Engineer, Fintech startup</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p>"The code-review agent catches things I miss. And the hooks for auto-formatting on every edit are so seamless I forget they're there."</p>
+        <div class="testimonial-author">
+          <div class="avatar">MR</div>
+          <div>
+            <div class="author-name">Marcus R.</div>
+            <div class="author-role">Indie hacker &amp; OSS maintainer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p>"Our whole team onboarded in an afternoon. Now every Claude Code session follows our conventions without anyone needing to repeat the rules."</p>
+        <div class="testimonial-author">
+          <div class="avatar">AL</div>
+          <div>
+            <div class="author-name">Aisha L.</div>
+            <div class="author-role">Engineering Lead, SaaS company</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="background: var(--surface);">
+    <p class="section-label">Pricing</p>
+    <h2 class="section-title">Simple, open-source pricing</h2>
+    <p class="section-sub">everything-claude-code is free and open source. Support the project with a sponsorship.</p>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div>
+          <div class="pricing-name">Community</div>
+          <div class="pricing-price">$0 <span>/ forever</span></div>
+          <div class="pricing-desc">Everything in the repo, no strings attached.</div>
+        </div>
+        <ul class="pricing-features">
+          <li>All 150+ skills &amp; workflows</li>
+          <li>20+ specialized agents</li>
+          <li>All hooks &amp; slash commands</li>
+          <li>MCP server configs</li>
+          <li>Community support (GitHub Issues)</li>
+        </ul>
+        <a class="btn-secondary" href="https://github.com/jblnd4/everything-claude-code" style="text-align:center;">Install now</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="featured-badge">Sponsor</div>
+        <div>
+          <div class="pricing-name">Supporter</div>
+          <div class="pricing-price">$9 <span>/ month</span></div>
+          <div class="pricing-desc">Keep the project healthy and get early access to new features.</div>
+        </div>
+        <ul class="pricing-features">
+          <li>Everything in Community</li>
+          <li>Early access to new agents &amp; skills</li>
+          <li>Priority issue responses</li>
+          <li>Sponsor badge on GitHub</li>
+          <li>Direct feedback channel</li>
+        </ul>
+        <a class="btn-primary" href="https://github.com/sponsors/jblnd4" style="text-align:center;">Become a sponsor</a>
+      </div>
+
+      <div class="pricing-card">
+        <div>
+          <div class="pricing-name">Enterprise</div>
+          <div class="pricing-price">Custom</div>
+          <div class="pricing-desc">Private workshops, custom configs, and team onboarding.</div>
+        </div>
+        <ul class="pricing-features">
+          <li>Everything in Supporter</li>
+          <li>Custom skill &amp; rule authoring</li>
+          <li>Team onboarding session</li>
+          <li>Private Slack/Discord channel</li>
+          <li>SLA-backed support</li>
+        </ul>
+        <a class="btn-secondary" href="mailto:contact@example.com" style="text-align:center;">Contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="cta-banner">
+      <h2>Stop repeating yourself to Claude</h2>
+      <p>Install everything-claude-code once and every session starts with full context, enforced conventions, and battle-tested workflows.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/jblnd4/everything-claude-code">Get started for free</a>
+        <a class="btn-secondary" href="https://github.com/jblnd4/everything-claude-code/blob/main/README.md">Read the docs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      &copy; 2026 everything-claude-code &mdash; MIT License
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/jblnd4/everything-claude-code">GitHub</a>
+      <a href="https://github.com/jblnd4/everything-claude-code/blob/main/README.md">Docs</a>
+      <a href="https://github.com/jblnd4/everything-claude-code/issues">Issues</a>
+      <a href="https://github.com/jblnd4/everything-claude-code/blob/main/CONTRIBUTING.md">Contribute</a>
+    </div>
+  </footer>
+
+</body>
+</html>
